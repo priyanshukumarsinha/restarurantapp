@@ -1,21 +1,26 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { MdOutlineKeyboardBackspace } from 'react-icons/md'
 import { motion } from 'framer-motion'
 import { RiRefreshFill } from 'react-icons/ri'
 import { useDispatch, useSelector } from 'react-redux'
-import { setCartShow } from './store/cartSlice';
-import { setCartItems } from './store/cartItemsSlice'
-import { fetchCart } from '../utils/fetchLocalStorageData'
+import { useNavigate } from 'react-router-dom'
+import { setCartShow } from './store/cartSlice'
+import { clearCart } from './store/cartItemsSlice'
+import { DELIVERY_CHARGE, subTotalOf, totalOf } from '../utils/cart'
 import EmptyCart from '../img/emptyCart.svg'
 import CartItem from './CartItem'
-import { setSubTotal } from './store/subTotalSlice'
 
 const CartContainer = () => {
     const userData = useSelector((state) => state.auth.user)
     const cartItems = useSelector((state) => state.cartItems.cartItems)
-    const subTotal = useSelector((state) => state.subTotal.subTotal)
     const dispatch = useDispatch()
-    const deliveryCharge = 2.5
+    const navigate = useNavigate()
+
+    const checkOut = () => {
+        dispatch(setCartShow(false))
+        navigate('/checkout')
+    }
+
     return (
         <motion.div
             initial={{ opacity: 0, x: 200 }}
@@ -36,7 +41,7 @@ const CartContainer = () => {
                     Cart
                 </motion.p>
                 <motion.p whileTap={{ scale: 0.75 }} 
-                onClick={() => {dispatch(setCartItems([])); dispatch(setSubTotal(0))}}
+                onClick={() => dispatch(clearCart())}
                 className='flex items-center gap-2 p-1 px-2 my-2 bg-gray-100 rounded-md hover:shadow-md cursor-pointer text-textColor text-base'>
                     Clear
                     <RiRefreshFill
@@ -62,37 +67,25 @@ const CartContainer = () => {
                         <div className='w-full  flex-1 bg-cartTotal rounded-t-[2rem] flex flex-col items-center justify-evenly px-8 py-2'>
                             <div className="w-full flex items-center justify-between">
                                 <p className='text-gray-400 text-lg'>Sub Total</p>
-                                <p className='text-gray-400 text-lg'>$ {subTotal}</p>
+                                <p className='text-gray-400 text-lg'>$ {subTotalOf(cartItems).toFixed(2)}</p>
                             </div>
                             <div className="w-full flex items-center justify-between">
                                 <p className='text-gray-400 text-lg'>Delivery</p>
-                                <p className='text-gray-400 text-lg'>$ {deliveryCharge}</p>
+                                <p className='text-gray-400 text-lg'>$ {DELIVERY_CHARGE.toFixed(2)}</p>
                             </div>
                             <div className="w-full border-b border-gray-600 my-2"></div>
                             <div className='w-full flex items-center justify-between'>
                                 <p className="text-gray-200 text-xl font-semibold">Total</p>
-                                <p className="text-gray-200 text-xl font-semibold">$ {(Number(subTotal) + Number(deliveryCharge)).toFixed(2)}</p>
+                                <p className="text-gray-200 text-xl font-semibold">$ {totalOf(cartItems).toFixed(2)}</p>
                             </div>
-                            {userData ? (
-                                <motion.button
+                            <motion.button
                                 whileTap={{ scale: 0.8 }}
                                 type='button'
+                                onClick={checkOut}
                                 className='w-full p-2 rounded-full bg-gradient-to-tr from-orange-400 to-orange-600 text-gray-50 text-lg my-2 hover:shadow-lg '
                             >
-                                Check Out
+                                {userData ? 'Check Out' : 'Login to Check Out'}
                             </motion.button>
-                            ):
-                            (
-                                <motion.button
-                                whileTap={{ scale: 0.8 }}
-                                type='button'
-                                className='w-full p-2 rounded-full bg-gradient-to-tr from-orange-400 to-orange-600 text-gray-50 text-lg my-2 hover:shadow-lg '
-                            >
-                                Login to Check Out
-                            </motion.button>
-                            )
-                        
-                        }
                         </div>
                     </div>
                 

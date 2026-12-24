@@ -1,23 +1,23 @@
-// Store for authentication
+// Store for the cart. Totals are worked out from these items, so they can never disagree
 import { createSlice } from '@reduxjs/toolkit'
 import { fetchCart } from '../../utils/fetchLocalStorageData'
+import { addItem, changeQuantity as change } from '../../utils/cart'
 
-const cartInfo = fetchCart()
-
-export const initialState = {
-    cartItems : cartInfo, // initially no user, hence null
-}
-
-const authSlice = createSlice({
-    name : "cartItems",
-    initialState,
-    reducers : {
-        setCartItems : (state, action) => {
-            state.cartItems = action.payload
-            localStorage.setItem('cartItems', JSON.stringify(action.payload))
-        }
-    }
+const cartItemsSlice = createSlice({
+    name: 'cartItems',
+    initialState: { cartItems: fetchCart() },
+    reducers: {
+        addToCart: (state, { payload: item }) => {
+            state.cartItems = addItem(state.cartItems, item)
+        },
+        changeQuantity: (state, { payload: { id, by } }) => {
+            state.cartItems = change(state.cartItems, id, by)
+        },
+        clearCart: (state) => {
+            state.cartItems = []
+        },
+    },
 })
 
-export const {setCartItems} = authSlice.actions;
-export default authSlice.reducer
+export const { addToCart, changeQuantity, clearCart } = cartItemsSlice.actions
+export default cartItemsSlice.reducer

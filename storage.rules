@@ -1,0 +1,16 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Dish photos: everyone can see them, only the admin can add or remove them.
+    match /Images/{image} {
+      allow read: if true;
+      allow delete: if request.auth != null && request.auth.token.email_verified
+        && request.auth.token.email == '1ds22cb039@dsce.edu.in';
+      allow create: if request.auth != null && request.auth.token.email_verified
+        && request.auth.token.email == '1ds22cb039@dsce.edu.in'
+        && request.resource.contentType.matches('image/.*')
+        && request.resource.size < 5 * 1024 * 1024;
+    }
+  }
+}
