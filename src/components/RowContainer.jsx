@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { MdShoppingBasket } from 'react-icons/md'
 import { motion } from 'framer-motion'
 import NotFound from '../img/NotFound.svg'
@@ -37,9 +37,11 @@ const RowContainer = ({ flag, data, scrollValue }) => {
                                 className='w-full max-h-[200px] h-full object-contain'
                                 src={item?.imageURL} alt={item?.title} />
                                 </motion.div>
-                                <motion.button type='button' aria-label={`Add ${item.title} to the cart`} whileTap={{ scale: 0.75 }} onClick={() => dispatch(addToCart(item))} className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center cursor-pointer hover:shadow-md">
+                                {item.available === false ? (
+                                    <span className='px-2 py-1 rounded bg-gray-200 text-sm text-gray-700'>Sold out</span>
+                                ) : <motion.button type='button' aria-label={`Add ${item.title} to the cart`} whileTap={{ scale: 0.75 }} onClick={() => dispatch(addToCart(item))} className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center cursor-pointer hover:shadow-md">
                                     <MdShoppingBasket className='text-white' />
-                                </motion.button>
+                                </motion.button>}
                             </div>
                             <div className="w-full flex flex-col items-end justify-end">
                                 <p className='text-textColor font-semibold text-base md:text-lg'>

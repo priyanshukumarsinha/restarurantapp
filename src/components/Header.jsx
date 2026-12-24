@@ -1,7 +1,7 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Logo from '../img/logo.png'
 
-import { MdShoppingBasket, MdAdd, MdLogout } from "react-icons/md";
+import { MdShoppingBasket, MdRestaurantMenu, MdLogout } from "react-icons/md";
 import Avatar from '../img/avatar.png'
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
@@ -96,12 +96,12 @@ const Header = () => {
                   className='w-40 bg-gray-50 shadow-xl rounded-lg absolute top-12 right-0 flex flex-col'>
                   {
                     isAdmin(userData) && (
-                      <Link to={'/createItem'}>
+                      <Link to={'/dishes'}>
                         <p
                           onClick={() => setIsMenu(false)}
                           className='px-4 py-2 flex items-center gap-3 cursor-pointer hover:bg-slate-100 transition-all duration-100 ease-in-out text-base text-textColor'
-                        >New Item
-                          <MdAdd />
+                        >Dishes
+                          <MdRestaurantMenu />
                         </p>
                       </Link>
                     )}
@@ -161,12 +161,12 @@ const Header = () => {
                 className='w-40 bg-gray-50 shadow-xl rounded-lg absolute top-12 right-0 flex flex-col'>
                 {
                   isAdmin(userData) && (
-                    <Link to={'/createItem'}>
+                    <Link to={'/dishes'}>
                       <p
                         onClick={() => setIsMenu(false)}
                         className='px-4 py-2 flex items-center gap-3 cursor-pointer hover:bg-slate-100 transition-all duration-100 ease-in-out text-base text-textColor'
-                      >New Item
-                        <MdAdd />
+                      >Dishes
+                        <MdRestaurantMenu />
                       </p>
                     </Link>
                   )}

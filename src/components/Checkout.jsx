@@ -1,10 +1,11 @@
-import React, { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link, useNavigate } from 'react-router-dom'
-import { buildOrder, checkDelivery, DELIVERY_CHARGE, subTotalOf, totalOf } from '../utils/cart'
-import { placeOrder } from '../utils/firebaseFunctions'
+import { buildOrder, checkDelivery, DELIVERY_CHARGE, refreshCart, subTotalOf, totalOf } from '../utils/cart'
+import { getAllFoodItems, placeOrder } from '../utils/firebaseFunctions'
 import { signIn } from '../utils/auth'
-import { clearCart } from './store/cartItemsSlice'
+import { setFoodItems } from './store/foodSlice'
+import { clearCart, setCart } from './store/cartItemsSlice'
 
 const FIELDS = [
     { name: 'name', label: 'Name', autoComplete: 'name' },
@@ -21,6 +22,17 @@ const Checkout = () => {
     const [errors, setErrors] = useState({})
     const [message, setMessage] = useState('')
     const [isSending, setIsSending] = useState(false)
+    const menu = useSelector((state) => state.food.foodItems)
+    const [changes, setChanges] = useState([])
+
+    // The cart may be days old. Show what changed before the person agrees to the total
+    useEffect(() => {
+        if (!menu) return
+        const fresh = refreshCart(cart, menu)
+        if (!fresh.changes.length) return
+        setChanges(fresh.changes)
+        dispatch(setCart(fresh.cart))
+    }, [menu, cart, dispatch])
 
     const submit = async (e) => {
         e.preventDefault()
@@ -31,6 +43,13 @@ const Checkout = () => {
         setIsSending(true)
         setMessage('')
         try {
+            // Look once more, because the price may have changed while the form was open
+            const latest = await getAllFoodItems()
+            if (refreshCart(cart, latest).changes.length) {
+                dispatch(setFoodItems(latest)) // the effect above updates the cart and says what changed
+                setIsSending(false)
+                return
+            }
             const id = await placeOrder(buildOrder(cart, delivery, user.uid))
             dispatch(clearCart())
             navigate('/orders', { state: { placed: id } })
@@ -45,6 +64,7 @@ const Checkout = () => {
         return (
             <section className='w-full max-w-xl mx-auto py-12 text-center text-textColor'>
                 <p className='text-xl mb-4'>Your cart is empty</p>
+                {changes.map((text) => <p key={text} className='mb-4'>{text}.</p>)}
                 <Link to='/' className='text-orange-600 font-semibold underline'>See the menu</Link>
             </section>
         )
@@ -53,6 +73,13 @@ const Checkout = () => {
     return (
         <section className='w-full max-w-xl mx-auto py-6 text-textColor'>
             <h1 className='text-2xl font-semibold text-headingColor mb-6'>Checkout</h1>
+
+            {changes.length > 0 && (
+                <div role='alert' className='mb-6 p-3 rounded-lg bg-amber-100 text-amber-900'>
+                    <p className='font-semibold'>The menu has changed. Please check your order.</p>
+                    {changes.map((text) => <p key={text}>{text}.</p>)}
+                </div>
+            )}
 
             <ul className='bg-white rounded-lg shadow p-4 mb-6'>
                 {cart.map(({ id, title, price, quantity }) => (

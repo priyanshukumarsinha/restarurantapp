@@ -1,4 +1,3 @@
-import React from 'react'
 import { BiMinus, BiPlus } from 'react-icons/bi'
 import { motion } from 'framer-motion'
 import { useDispatch } from 'react-redux'

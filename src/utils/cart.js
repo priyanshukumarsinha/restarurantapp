@@ -15,6 +15,23 @@ export const changeQuantity = (cart, id, change) =>
         .map((item) => (item.id === id ? { ...item, quantity: Math.min(MAX_QUANTITY, item.quantity + change) } : item))
         .filter(({ quantity }) => quantity > 0)
 
+// Brings a cart up to date with the menu. A dish may have a new price, or be sold out or gone
+export const refreshCart = (cart, menu) => {
+    const changes = []
+    const fresh = cart.flatMap((item) => {
+        const dish = menu.find(({ id }) => id === item.id)
+        if (!dish || dish.available === false) {
+            changes.push(`${item.title} is not available now, so it was removed`)
+            return []
+        }
+        if (cents(dish.price) !== cents(item.price)) {
+            changes.push(`${dish.title} now costs $${Number(dish.price).toFixed(2)}`)
+        }
+        return [{ ...dish, quantity: item.quantity }]
+    })
+    return { cart: fresh, changes }
+}
+
 export const countItems = (cart) => cart.reduce((total, { quantity }) => total + quantity, 0)
 
 export const subTotalOf = (cart) => cart.reduce((total, { price, quantity }) => total + cents(price) * quantity, 0) / 100

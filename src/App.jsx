@@ -1,4 +1,4 @@
-import { Header, MainContainer, CreateContainer, CartContainer, Checkout, Orders } from "./components"
+import { Header, MainContainer, CreateContainer, CartContainer, Checkout, Orders, Dishes } from "./components"
 import {Routes, Route, Navigate} from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion';
 import { getAllFoodItems } from "./utils/firebaseFunctions";
@@ -37,6 +37,7 @@ function App() {
               <Route path = "/checkout" element={<Checkout />} />
               <Route path = "/orders" element={<Orders />} />
               <Route path = "/createItem" element={isAdmin(user) ? <CreateContainer /> : <Navigate to="/" replace />} />
+              <Route path = "/dishes" element={isAdmin(user) ? <Dishes /> : <Navigate to="/" replace />} />
             </Routes>
         </main>
         {cartShow && <CartContainer />}

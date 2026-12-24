@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { addItem, buildOrder, changeQuantity, checkDelivery, countItems, readCart, subTotalOf, totalOf } from './cart.js'
+import { addItem, buildOrder, changeQuantity, checkDelivery, countItems, readCart, refreshCart, subTotalOf, totalOf } from './cart.js'
 
 const kebab = { id: 1, title: 'Kebab', price: '8.25' }
 const juice = { id: 2, title: 'Juice', price: '0.10' }
@@ -50,4 +50,21 @@ test('an order keeps only what the kitchen needs', () => {
     assert.equal(order.total, 19)
     assert.equal(order.name, 'Asha')
     assert.equal(order.status, 'placed')
+})
+
+test('an old cart gets the new price, and loses dishes that are sold out or gone', () => {
+    const tea = { id: 3, title: 'Tea', price: '1' }
+    const cart = [{ ...kebab, quantity: 2 }, { ...juice, quantity: 1 }, { ...tea, quantity: 1 }]
+    const fresh = refreshCart(cart, [{ ...kebab, price: '9.00' }, { ...juice, available: false }])
+    assert.deepEqual(fresh.cart.map(({ id, price, quantity }) => [id, price, quantity]), [[1, '9.00', 2]])
+    assert.deepEqual(fresh.changes, [
+        'Kebab now costs $9.00',
+        'Juice is not available now, so it was removed',
+        'Tea is not available now, so it was removed',
+    ])
+})
+
+test('a cart that matches the menu is left alone', () => {
+    const cart = [{ ...kebab, quantity: 2 }]
+    assert.deepEqual(refreshCart(cart, [{ ...kebab, price: 8.25 }]).changes, [])
 })

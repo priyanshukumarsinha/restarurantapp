@@ -1,10 +1,15 @@
-import { addDoc, collection, doc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore'
 import { firestore } from '../../firebase.config'
 
 // Saving new items
 export const saveItem = async (data) => {
     await setDoc(doc(firestore, 'fooditems', `${data.id}`), data, { merge: true })
 }
+
+export const updateDish = (id, changes) => updateDoc(doc(firestore, 'fooditems', `${id}`), changes)
+
+// Its photo stays in storage, because past orders do not need it and another dish may use it
+export const deleteDish = (id) => deleteDoc(doc(firestore, 'fooditems', `${id}`))
 
 export const getAllFoodItems = async () => {
     const items = await getDocs(query(collection(firestore, 'fooditems'), orderBy('id', 'desc')))
