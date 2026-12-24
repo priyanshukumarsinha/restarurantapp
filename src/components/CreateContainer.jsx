@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { MdAttachMoney, MdCloudUpload, MdDelete, MdFastfood, MdFoodBank } from 'react-icons/md'
 import { categories } from '../utils/data'
@@ -34,10 +34,7 @@ const CreateContainer = () => {
     const storageRef = ref(storage, `Images/${Date.now()}-${imageFile.name}`)
     const uploadTask = uploadBytesResumable(storageRef, imageFile);
 
-    uploadTask.on('state_changed', (snapshot) => {
-      const uploadProgress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-      console.log(uploadProgress)
-    }, (error) => {
+    uploadTask.on('state_changed', null, (error) => {
       console.log(error);
       setFields(true);
       setMsg("Error While Uploading : Please Try Again ⚠️");
@@ -80,12 +77,12 @@ const CreateContainer = () => {
 
       })
   }
-  const saveDetails = () => {
+  const saveDetails = async () => {
     setIsLoading(true);
     try {
-      if(!title || !category || !calories || !imageAsset || !price){
+      if(!title || !category || category === "other" || !calories || !imageAsset || !(Number(price) > 0)){
         setFields(true);
-        setMsg("Required Fields Can't be empty : Please Try Again ⚠️");
+        setMsg("Fill in every field, with a price above zero ⚠️");
         setAlertStatus("danger");
         setTimeout(() => {
         setFields(false);
@@ -102,7 +99,7 @@ const CreateContainer = () => {
           quantity : 1,
           price,
         }
-        saveItem(data);
+        await saveItem(data);
         setImageAsset(null);
         setIsLoading(false);
         setAlertStatus("success");
@@ -114,7 +111,7 @@ const CreateContainer = () => {
           setFields(false);
         }, 4000);
 
-        fetchData();
+        await fetchData();
       }
     } catch (error) {
       console.log(error);

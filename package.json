@@ -1,13 +1,17 @@
 {
   "name": "restrauntapp",
   "private": true,
+  "engines": {
+    "node": "24.x"
+  },
   "version": "0.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test src/utils/*.test.js"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.2.3",

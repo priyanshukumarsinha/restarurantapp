@@ -1,27 +1,26 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { MdShoppingBasket } from 'react-icons/md'
 import { motion } from 'framer-motion'
 import NotFound from '../img/NotFound.svg'
 import { useDispatch, useSelector } from 'react-redux'
-import { setCartItems } from './store/cartItemsSlice'
-import { fetchCart } from '../utils/fetchLocalStorageData'
-import { setSubTotal } from './store/subTotalSlice'
+import { addToCart } from './store/cartItemsSlice'
 
 const RowContainer = ({ flag, data, scrollValue }) => {
     const rowContainer = useRef();
-    const [items, setItems] = useState(fetchCart())
+    const { foodItems, failed } = useSelector((state) => state.food)
+    const dispatch = useDispatch();
     useEffect(()=>{
         rowContainer.current.scrollLeft = scrollValue;
     },[scrollValue])
-    const cartItems = useSelector((state) => state.cartItems.cartItems)
-    const subTotal = useSelector((state) => state.subTotal.subTotal)
-    const dispatch = useDispatch();
-    const addToCart =(items) =>{
-        dispatch(setCartItems(items))
+
+    if (failed || !foodItems) {
+        return (
+            <p ref={rowContainer} className='w-full my-12 text-center text-lg text-textColor'>
+                {failed ? 'The menu could not be loaded. Please refresh the page.' : 'Loading the menu...'}
+            </p>
+        )
     }
-    useEffect(() => {
-        addToCart(items)
-    }, [items])
+
     return (
         <div 
         ref={rowContainer}
@@ -36,13 +35,13 @@ const RowContainer = ({ flag, data, scrollValue }) => {
                                 >
                                 <img 
                                 className='w-full max-h-[200px] h-full object-contain'
-                                src={item?.imageURL} alt="fruit image" />
+                                src={item?.imageURL} alt={item?.title} />
                                 </motion.div>
-                                <motion.div whileTap={{ scale: 0.75 }} className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center cursor-pointer hover:shadow-md">
-                                    <MdShoppingBasket 
-                                    onClick={()=> {setItems([...cartItems, item]); dispatch(setSubTotal(subTotal + Number(item.price)))}}
-                                    className='text-white' />
-                                </motion.div>
+                                {item.available === false ? (
+                                    <span className='px-2 py-1 rounded bg-gray-200 text-sm text-gray-700'>Sold out</span>
+                                ) : <motion.button type='button' aria-label={`Add ${item.title} to the cart`} whileTap={{ scale: 0.75 }} onClick={() => dispatch(addToCart(item))} className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center cursor-pointer hover:shadow-md">
+                                    <MdShoppingBasket className='text-white' />
+                                </motion.button>}
                             </div>
                             <div className="w-full flex flex-col items-end justify-end">
                                 <p className='text-textColor font-semibold text-base md:text-lg'>

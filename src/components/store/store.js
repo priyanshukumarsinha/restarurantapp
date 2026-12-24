@@ -3,7 +3,7 @@ import authSlice from './authSlice'
 import foodSlice from './foodSlice'
 import cartSlice from './cartSlice'
 import cartItemsSlice from './cartItemsSlice'
-import subTotalSlice from './subTotalSlice'
+import { saveCart } from '../../utils/fetchLocalStorageData'
 
 export const store = configureStore({
     reducer: {
@@ -11,6 +11,12 @@ export const store = configureStore({
         food : foodSlice,
         cart : cartSlice,
         cartItems : cartItemsSlice,
-        subTotal : subTotalSlice,
     },
+})
+
+// The cart is saved in one place, whatever changed it
+let saved = store.getState().cartItems.cartItems
+store.subscribe(() => {
+    const { cartItems } = store.getState().cartItems
+    if (cartItems !== saved) saveCart(saved = cartItems)
 })

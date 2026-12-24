@@ -1,28 +1,20 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Logo from '../img/logo.png'
 
-import { MdShoppingBasket, MdAdd, MdLogout } from "react-icons/md";
+import { MdShoppingBasket, MdRestaurantMenu, MdLogout } from "react-icons/md";
 import Avatar from '../img/avatar.png'
 import { motion } from 'framer-motion';
-import { Link, Navigate, json } from 'react-router-dom';
-import { getAuth, signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
-import { app } from '../../firebase.config';
+import { Link } from 'react-router-dom';
+import { isAdmin, signIn, signOutUser } from '../utils/auth';
+import { countItems } from '../utils/cart';
 
 import { useSelector, useDispatch } from 'react-redux';
-import { login as userLogin } from './store/authSlice'
-import { logout as userLogout } from './store/authSlice'
 import { setCartShow } from './store/cartSlice';
 
 import { navItems } from '../utils/data';
-import { setSubTotal } from './store/subTotalSlice';
-import { setCartItems } from './store/cartItemsSlice';
-import { setFoodItems } from './store/foodSlice';
 
 
 const Header = () => {
-
-  const auth = getAuth(app);
-  const provider = new GoogleAuthProvider();
 
   const userData = useSelector((state) => state.auth.user)
   const cartItems = useSelector((state) => state.cartItems.cartItems)
@@ -31,25 +23,19 @@ const Header = () => {
 
   const [isMenu, setIsMenu] = useState(false);
 
-  const adminEmail = "1ds22cb039@dsce.edu.in"
-
+  // Signed in: opens the menu. Signed out: opens Google's sign-in window
   const login = async () => {
-    setIsMenu(!isMenu);
-    if (!userData) {
-      const response = await signInWithPopup(auth, provider);
-      const userData = response.user.providerData[0]
-      dispatch(userLogin(userData));
-      localStorage.setItem('user', JSON.stringify(userData))
-      setIsMenu(false)
+    if (userData) return setIsMenu(!isMenu)
+    try {
+      await signIn()
+    } catch (error) {
+      console.error('Sign-in did not finish:', error)
     }
   }
 
   const logout = () => {
     setIsMenu(false)
-    dispatch(userLogout())
-    // dispatch(setSubTotal(0));
-    // dispatch(setCartItems(""));
-    localStorage.clear();
+    signOutUser()
   }
 
 
@@ -87,14 +73,14 @@ const Header = () => {
             {cartItems?.length>0 && (
               <div className='w-5 h-5 rounded-full bg-red-500  ml-8 flex items-center justify-center absolute -top-2 -right-2'>
                 <p className='text-xs text-white  font-semibold'>
-                  {cartItems.length}
+                  {countItems(cartItems)}
                 </p>
               </div>
             )}
           </div>
 
           <div className="relative">
-            <motion.img whileTap={{ scale: 0.6 }} src={userData ? userData.photoURL : Avatar} alt="userprofile" className='w-10 min-w-[40px] min-h-[40px] drop-shadow-xl cursor-pointer rounded-full'
+            <motion.img whileTap={{ scale: 0.6 }} src={userData?.photoURL || Avatar} alt={userData ? 'Your account' : 'Sign in'} className='w-10 min-w-[40px] min-h-[40px] drop-shadow-xl cursor-pointer rounded-full'
               onClick={login}
             />
 
@@ -109,13 +95,13 @@ const Header = () => {
                   exit={{ opacity: 0, scale: 0.6 }}
                   className='w-40 bg-gray-50 shadow-xl rounded-lg absolute top-12 right-0 flex flex-col'>
                   {
-                    userData && userData.email === adminEmail && (
-                      <Link to={'/createItem'}>
+                    isAdmin(userData) && (
+                      <Link to={'/dishes'}>
                         <p
                           onClick={() => setIsMenu(false)}
                           className='px-4 py-2 flex items-center gap-3 cursor-pointer hover:bg-slate-100 transition-all duration-100 ease-in-out text-base text-textColor'
-                        >New Item
-                          <MdAdd />
+                        >Dishes
+                          <MdRestaurantMenu />
                         </p>
                       </Link>
                     )}
@@ -148,7 +134,7 @@ const Header = () => {
           {cartItems?.length >0 && (
               <div className='w-5 h-5 rounded-full bg-red-500  ml-8 flex items-center justify-center absolute -top-2 -right-2'>
                 <p className='text-xs text-white  font-semibold'>
-                  {cartItems.length}
+                  {countItems(cartItems)}
                 </p>
               </div>
             )}
@@ -161,7 +147,7 @@ const Header = () => {
 
 
         <div className="relative">
-          <motion.img whileTap={{ scale: 0.6 }} src={userData ? userData.photoURL : Avatar} alt="userprofile" className='w-10 min-w-[40px] min-h-[40px] drop-shadow-xl cursor-pointer rounded-full'
+          <motion.img whileTap={{ scale: 0.6 }} src={userData?.photoURL || Avatar} alt={userData ? 'Your account' : 'Sign in'} className='w-10 min-w-[40px] min-h-[40px] drop-shadow-xl cursor-pointer rounded-full'
             onClick={login}
           />
 
@@ -174,13 +160,13 @@ const Header = () => {
                 exit={{ opacity: 0, scale: 0.6 }}
                 className='w-40 bg-gray-50 shadow-xl rounded-lg absolute top-12 right-0 flex flex-col'>
                 {
-                  userData && userData.email === adminEmail && (
-                    <Link to={'/createItem'}>
+                  isAdmin(userData) && (
+                    <Link to={'/dishes'}>
                       <p
                         onClick={() => setIsMenu(false)}
                         className='px-4 py-2 flex items-center gap-3 cursor-pointer hover:bg-slate-100 transition-all duration-100 ease-in-out text-base text-textColor'
-                      >New Item
-                        <MdAdd />
+                      >Dishes
+                        <MdRestaurantMenu />
                       </p>
                     </Link>
                   )}

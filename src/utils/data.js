@@ -11,19 +11,9 @@ export const navItems = [
         path : '/'
     },
     {
-        id : 'menu',
-        name : "Menu",
-        path : '/menu'
-    },
-    {
-        id : 'aboutus',
-        name : "About Us",
-        path : '/aboutus'
-    },
-    {
-        id : 'service',
-        name : "Service",
-        path : '/service'
+        id : 'orders',
+        name : "Orders",
+        path : '/orders'
     },
 ]
 

@@ -1,11 +1,8 @@
 // Store for authentication
 import { createSlice } from '@reduxjs/toolkit'
-import { fetchUser } from '../../utils/fetchLocalStorageData'
-
-const userInfo = fetchUser()
 
 export const initialState = {
-    user : userInfo, // initially no user, hence null
+    user : null, // filled in by Firebase when it has checked the sign-in
 }
 
 const authSlice = createSlice({

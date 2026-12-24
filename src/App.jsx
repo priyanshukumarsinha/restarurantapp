@@ -1,25 +1,30 @@
-import { Header, MainContainer, CreateContainer } from "./components"
-import {Routes, Route} from 'react-router-dom'
+import { Header, MainContainer, CreateContainer, CartContainer, Checkout, Orders, Dishes } from "./components"
+import {Routes, Route, Navigate} from 'react-router-dom'
 import { AnimatePresence } from 'framer-motion';
 import { getAllFoodItems } from "./utils/firebaseFunctions";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {setFoodItems} from './components/store/foodSlice'
+import { setFoodItems, setFoodFailed } from './components/store/foodSlice'
+import { login, logout } from './components/store/authSlice'
+import { isAdmin, watchUser } from './utils/auth'
 
 
 function App() {
 
   const dispatch = useDispatch();
   
-  const fetchData = async() =>{
-    await getAllFoodItems().then((data) => {
-      dispatch(setFoodItems(data))
-    })
-  }
+  const user = useSelector((state) => state.auth.user)
+  const cartShow = useSelector((state) => state.cart.cartShow)
 
   useEffect(() => {
-    fetchData();
-  }, [])
+    getAllFoodItems()
+      .then((items) => dispatch(setFoodItems(items)))
+      .catch((error) => {
+        console.error('The menu was not loaded:', error)
+        dispatch(setFoodFailed())
+      })
+    return watchUser((user) => dispatch(user ? login(user) : logout()))
+  }, [dispatch])
   
 
   return (
@@ -29,9 +34,13 @@ function App() {
         <main className="mt-16 md:mt-24 px-8 md:px-16 py-4 w-full">
             <Routes>
               <Route path = "/*" element={<MainContainer />}/>
-              <Route path = "/createItem" element={<CreateContainer />} />
+              <Route path = "/checkout" element={<Checkout />} />
+              <Route path = "/orders" element={<Orders />} />
+              <Route path = "/createItem" element={isAdmin(user) ? <CreateContainer /> : <Navigate to="/" replace />} />
+              <Route path = "/dishes" element={isAdmin(user) ? <Dishes /> : <Navigate to="/" replace />} />
             </Routes>
         </main>
+        {cartShow && <CartContainer />}
     </div>
     </AnimatePresence>
   )

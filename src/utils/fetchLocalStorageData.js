@@ -1,10 +1,5 @@
-export const fetchUser = () => {
-    const userInfo = localStorage.getItem('user') !== "undefined" ? JSON.parse(localStorage.getItem('user')) : localStorage.clear();
-    return userInfo;
-}
+import { readCart } from './cart'
 
-export const fetchCart = () => {
-    const cartInfo = localStorage.getItem('cartItems') !== "undefined" ? JSON.parse(localStorage.getItem('cartItems')) : localStorage.setItem('cartItems', '[]');
-    return cartInfo?cartInfo:[];
-}
+export const fetchCart = () => readCart(localStorage.getItem('cartItems'))
 
+export const saveCart = (cartItems) => localStorage.setItem('cartItems', JSON.stringify(cartItems))
